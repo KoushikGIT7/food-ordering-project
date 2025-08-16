@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - FlavorExpress{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-cog me-2 text-primary"></i>Admin Dashboard
+            </h2>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-store fa-3x mb-3"></i>
+                    <h5 class="card-title">Add Restaurant</h5>
+                    <p class="card-text">Add a new restaurant to the platform</p>
+                    <a href="{{ url_for('admin_add_restaurant') }}" class="btn btn-light">
+                        <i class="fas fa-plus me-2"></i>Add Now
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-utensils fa-3x mb-3"></i>
+                    <h5 class="card-title">Add Menu Item</h5>
+                    <p class="card-text">Add menu items to existing restaurants</p>
+                    <a href="{{ url_for('admin_add_menu_item') }}" class="btn btn-light">
+                        <i class="fas fa-plus me-2"></i>Add Item
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-search fa-3x mb-3"></i>
+                    <h5 class="card-title">Search</h5>
+                    <p class="card-text">Search restaurants and menu items</p>
+                    <a href="{{ url_for('admin_search') }}" class="btn btn-light">
+                        <i class="fas fa-search me-2"></i>Search
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Restaurant List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>All Restaurants ({{ restaurants|length }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if restaurants %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Restaurant Name</th>
+                                        <th>Menu Items</th>
+                                        <th>ID</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for restaurant in restaurants %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ restaurant.name }}</strong>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary">
+                                                    {{ restaurant.menu|length }} items
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">{{ restaurant.id[:8] }}...</small>
+                                            </td>
+                                            <td>
+                                                <a href="{{ url_for('restaurant_menu', restaurant_id=restaurant.id) }}" 
+                                                   class="btn btn-sm btn-outline-primary me-1">
+                                                    <i class="fas fa-eye"></i> View
+                                                </a>
+                                                <a href="{{ url_for('admin_add_menu_item') }}?restaurant_id={{ restaurant.id }}" 
+                                                   class="btn btn-sm btn-outline-success">
+                                                    <i class="fas fa-plus"></i> Add Item
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-store fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No restaurants added yet</h5>
+                            <p class="text-muted">Start by adding your first restaurant to the platform.</p>
+                            <a href="{{ url_for('admin_add_restaurant') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Add First Restaurant
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

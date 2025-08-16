@@ -1,0 +1,116 @@
+[
+  {
+    "id": "rest-001",
+    "name": "Pizza Palace",
+    "menu": [
+      {
+        "id": "item-001",
+        "name": "Margherita Pizza",
+        "price": 299.0
+      },
+      {
+        "id": "item-002", 
+        "name": "Pepperoni Pizza",
+        "price": 349.0
+      },
+      {
+        "id": "item-003",
+        "name": "Veggie Supreme Pizza",
+        "price": 379.0
+      },
+      {
+        "id": "item-004",
+        "name": "Garlic Bread",
+        "price": 99.0
+      }
+    ]
+  },
+  {
+    "id": "rest-002",
+    "name": "Burger Junction",
+    "menu": [
+      {
+        "id": "item-005",
+        "name": "Classic Burger",
+        "price": 199.0
+      },
+      {
+        "id": "item-006",
+        "name": "Chicken Deluxe Burger",
+        "price": 249.0
+      },
+      {
+        "id": "item-007",
+        "name": "Veggie Burger",
+        "price": 179.0
+      },
+      {
+        "id": "item-008",
+        "name": "French Fries",
+        "price": 89.0
+      },
+      {
+        "id": "item-009",
+        "name": "Chocolate Milkshake",
+        "price": 129.0
+      }
+    ]
+  },
+  {
+    "id": "rest-003",
+    "name": "Spice Kitchen",
+    "menu": [
+      {
+        "id": "item-010",
+        "name": "Chicken Biryani",
+        "price": 280.0
+      },
+      {
+        "id": "item-011",
+        "name": "Paneer Butter Masala",
+        "price": 220.0
+      },
+      {
+        "id": "item-012",
+        "name": "Dal Tadka",
+        "price": 160.0
+      },
+      {
+        "id": "item-013",
+        "name": "Naan Bread",
+        "price": 45.0
+      },
+      {
+        "id": "item-014",
+        "name": "Mango Lassi",
+        "price": 80.0
+      }
+    ]
+  },
+  {
+    "id": "rest-004",
+    "name": "Sweet Treats",
+    "menu": [
+      {
+        "id": "item-015",
+        "name": "Chocolate Cake Slice",
+        "price": 120.0
+      },
+      {
+        "id": "item-016",
+        "name": "Vanilla Ice Cream",
+        "price": 80.0
+      },
+      {
+        "id": "item-017",
+        "name": "Gulab Jamun",
+        "price": 60.0
+      },
+      {
+        "id": "item-018",
+        "name": "Fresh Fruit Salad",
+        "price": 90.0
+      }
+    ]
+  }
+]
