@@ -1,1 +1,21 @@
-[]
+[
+  {
+    "id": "ea5f6d4f-30de-475a-a33a-96e9059ea64a",
+    "restaurant_id": "rest-001",
+    "restaurant_name": "Pizza Palace",
+    "timestamp": "2025-08-16T09:15:19",
+    "lines": [
+      {
+        "item_id": "item-001",
+        "name": "Margherita Pizza",
+        "unit_price": 299.0,
+        "quantity": 2,
+        "line_total": 598.0
+      }
+    ],
+    "subtotal": 598.0,
+    "discount": 59.8,
+    "tax": 26.91,
+    "total": 565.11
+  }
+]
