@@ -1,0 +1,435 @@
+"""
+Food Delivery Ordering System (Console + JSON storage)
+-----------------------------------------------------
+Modules:
+ 1) Restaurant Management — add restaurants and menu items
+ 2) Order Placement — add items to cart, confirm orders
+ 3) Bill Generation — subtotal, discount, tax, grand total
+ 4) Order History — save and view previous orders
+
+Files:
+  - data/restaurants.json
+  - data/orders.json
+
+Extra features in this version:
+  - Configurable TAX_RATE, DISCOUNT_THRESHOLD, DISCOUNT_RATE
+  - Simple search by restaurant or menu item name
+  - Input validation helpers
+
+Run: python food_delivery.py
+"""
+from __future__ import annotations
+import json
+import os
+import sys
+from dataclasses import dataclass, asdict
+from datetime import datetime
+from typing import List, Dict, Any, Optional
+from uuid import uuid4
+
+# ---------------------------- CONFIG ---------------------------------
+DATA_DIR = os.path.join(os.path.dirname(__file__), 'data')
+RESTAURANTS_FILE = os.path.join(DATA_DIR, 'restaurants.json')
+ORDERS_FILE = os.path.join(DATA_DIR, 'orders.json')
+
+# Prices are in your local currency units; change as needed
+TAX_RATE = 0.05  # 5% tax
+DISCOUNT_THRESHOLD = 500.0  # discount applies when subtotal >= this amount
+DISCOUNT_RATE = 0.10  # 10% off when threshold is met
+
+CURRENCY = '₹'  # Change to '$', '€', etc. if you like
+
+# ---------------------------- MODELS ---------------------------------
+@dataclass
+class MenuItem:
+    id: str
+    name: str
+    price: float
+
+@dataclass
+class Restaurant:
+    id: str
+    name: str
+    menu: List[MenuItem]
+
+@dataclass
+class OrderLine:
+    item_id: str
+    name: str
+    unit_price: float
+    quantity: int
+    line_total: float
+
+@dataclass
+class Order:
+    id: str
+    restaurant_id: str
+    restaurant_name: str
+    timestamp: str  # ISO format
+    lines: List[OrderLine]
+    subtotal: float
+    discount: float
+    tax: float
+    total: float
+
+# ---------------------------- UTILITIES ------------------------------
+
+def ensure_data_files() -> None:
+    os.makedirs(DATA_DIR, exist_ok=True)
+    if not os.path.exists(RESTAURANTS_FILE):
+        save_json(RESTAURANTS_FILE, [])
+    if not os.path.exists(ORDERS_FILE):
+        save_json(ORDERS_FILE, [])
+
+
+def load_json(path: str, default: Any) -> Any:
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def save_json(path: str, data: Any) -> None:
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+
+def money(x: float) -> str:
+    return f"{CURRENCY}{x:,.2f}"
+
+
+def input_int(prompt: str, min_val: Optional[int] = None, max_val: Optional[int] = None) -> int:
+    while True:
+        try:
+            val = int(input(prompt))
+            if min_val is not None and val < min_val:
+                print(f"Enter a number ≥ {min_val}.")
+                continue
+            if max_val is not None and val > max_val:
+                print(f"Enter a number ≤ {max_val}.")
+                continue
+            return val
+        except ValueError:
+            print("Invalid number. Try again.")
+
+
+def input_float(prompt: str, min_val: Optional[float] = None, max_val: Optional[float] = None) -> float:
+    while True:
+        try:
+            val = float(input(prompt))
+            if min_val is not None and val < min_val:
+                print(f"Enter a value ≥ {min_val}.")
+                continue
+            if max_val is not None and val > max_val:
+                print(f"Enter a value ≤ {max_val}.")
+                continue
+            return val
+        except ValueError:
+            print("Invalid value. Try again.")
+
+
+def pause() -> None:
+    input("\nPress Enter to continue...")
+
+# ---------------------------- DATA ACCESS ----------------------------
+
+def get_restaurants() -> List[Restaurant]:
+    raw = load_json(RESTAURANTS_FILE, [])
+    restaurants: List[Restaurant] = []
+    for r in raw:
+        menu = [MenuItem(**mi) for mi in r.get('menu', [])]
+        restaurants.append(Restaurant(id=r['id'], name=r['name'], menu=menu))
+    return restaurants
+
+
+def save_restaurants(restaurants: List[Restaurant]) -> None:
+    raw = []
+    for r in restaurants:
+        raw.append({
+            'id': r.id,
+            'name': r.name,
+            'menu': [asdict(mi) for mi in r.menu],
+        })
+    save_json(RESTAURANTS_FILE, raw)
+
+
+def get_orders() -> List[Order]:
+    raw = load_json(ORDERS_FILE, [])
+    orders: List[Order] = []
+    for o in raw:
+        lines = [OrderLine(**ol) for ol in o.get('lines', [])]
+        orders.append(Order(
+            id=o['id'],
+            restaurant_id=o['restaurant_id'],
+            restaurant_name=o['restaurant_name'],
+            timestamp=o['timestamp'],
+            lines=lines,
+            subtotal=o['subtotal'],
+            discount=o['discount'],
+            tax=o['tax'],
+            total=o['total']
+        ))
+    return orders
+
+
+def save_orders(orders: List[Order]) -> None:
+    raw = []
+    for o in orders:
+        raw.append({
+            'id': o.id,
+            'restaurant_id': o.restaurant_id,
+            'restaurant_name': o.restaurant_name,
+            'timestamp': o.timestamp,
+            'lines': [asdict(ol) for ol in o.lines],
+            'subtotal': o.subtotal,
+            'discount': o.discount,
+            'tax': o.tax,
+            'total': o.total,
+        })
+    save_json(ORDERS_FILE, raw)
+
+# ---------------------------- MANAGERS -------------------------------
+
+def add_restaurant() -> None:
+    name = input("Enter restaurant name: ").strip()
+    if not name:
+        print("Name cannot be empty.")
+        return
+    restaurants = get_restaurants()
+    # prevent duplicate names (case-insensitive)
+    if any(r.name.lower() == name.lower() for r in restaurants):
+        print("A restaurant with this name already exists.")
+        return
+    new_r = Restaurant(id=str(uuid4()), name=name, menu=[])
+    restaurants.append(new_r)
+    save_restaurants(restaurants)
+    print(f"Added restaurant: {name}")
+
+
+def list_restaurants() -> List[Restaurant]:
+    restaurants = get_restaurants()
+    if not restaurants:
+        print("No restaurants found. Add one first.")
+        return []
+    print("\nRestaurants:")
+    for idx, r in enumerate(restaurants, start=1):
+        print(f" {idx}. {r.name} ({len(r.menu)} items)")
+    return restaurants
+
+
+def select_restaurant() -> Optional[Restaurant]:
+    restaurants = list_restaurants()
+    if not restaurants:
+        return None
+    choice = input_int("Choose a restaurant number (0 to cancel): ", 0, len(restaurants))
+    if choice == 0:
+        return None
+    return restaurants[choice-1]
+
+
+def add_menu_item() -> None:
+    r = select_restaurant()
+    if not r:
+        return
+    name = input("Enter item name: ").strip()
+    if not name:
+        print("Item name cannot be empty.")
+        return
+    price = input_float("Enter item price: ", min_val=0.0)
+
+    # reload restaurants (in case of concurrent changes) and update
+    restaurants = get_restaurants()
+    # find target
+    for rr in restaurants:
+        if rr.id == r.id:
+            if any(mi.name.lower() == name.lower() for mi in rr.menu):
+                print("This item already exists in the menu.")
+                return
+            rr.menu.append(MenuItem(id=str(uuid4()), name=name, price=price))
+            save_restaurants(restaurants)
+            print(f"Added '{name}' at {money(price)} to {rr.name}.")
+            return
+
+
+def show_menu(r: Restaurant) -> None:
+    if not r.menu:
+        print("This restaurant has no menu items yet.")
+        return
+    print(f"\nMenu for {r.name}:")
+    for idx, mi in enumerate(r.menu, start=1):
+        print(f" {idx}. {mi.name:25} {money(mi.price)}")
+
+
+def search_restaurants() -> None:
+    q = input("Enter name to search: ").strip().lower()
+    results = [r for r in get_restaurants() if q in r.name.lower()]
+    if not results:
+        print("No matching restaurants.")
+        return
+    for r in results:
+        print(f"- {r.name} ({len(r.menu)} items)")
+
+
+def search_menu_items() -> None:
+    q = input("Search item name across all restaurants: ").strip().lower()
+    found = False
+    for r in get_restaurants():
+        for mi in r.menu:
+            if q in mi.name.lower():
+                print(f"- {mi.name} in {r.name}: {money(mi.price)}")
+                found = True
+    if not found:
+        print("No matching items found.")
+
+# ---------------------------- ORDERING --------------------------------
+
+def place_order() -> None:
+    r = select_restaurant()
+    if not r:
+        return
+    if not r.menu:
+        print("This restaurant has no items yet.")
+        return
+
+    cart: List[OrderLine] = []
+    while True:
+        show_menu(r)
+        print(" 0. Checkout")
+        choice = input_int("Select item number (or 0 to checkout): ", 0, len(r.menu))
+        if choice == 0:
+            break
+        qty = input_int(" Quantity: ", 1, 100)
+        item = r.menu[choice-1]
+        line_total = round(item.price * qty, 2)
+        cart.append(OrderLine(item_id=item.id, name=item.name, unit_price=item.price, quantity=qty, line_total=line_total))
+        print(f"Added {qty} × {item.name} = {money(line_total)}")
+
+    if not cart:
+        print("Cart is empty. Order cancelled.")
+        return
+
+    # Calculate totals
+    subtotal = round(sum(l.line_total for l in cart), 2)
+    discount = round(subtotal * DISCOUNT_RATE, 2) if subtotal >= DISCOUNT_THRESHOLD else 0.0
+    taxable = subtotal - discount
+    tax = round(taxable * TAX_RATE, 2)
+    total = round(taxable + tax, 2)
+
+    print("\n----- Order Summary -----")
+    for l in cart:
+        print(f" {l.quantity} × {l.name:20} @ {money(l.unit_price)} = {money(l.line_total)}")
+    print(f"Subtotal: {money(subtotal)}")
+    if discount > 0:
+        print(f"Discount ({int(DISCOUNT_RATE*100)}% over {money(DISCOUNT_THRESHOLD)}): -{money(discount)}")
+    print(f"Tax ({int(TAX_RATE*100)}%): {money(tax)}")
+    print(f"TOTAL: {money(total)}")
+
+    confirm = input("Confirm order? (y/n): ").strip().lower()
+    if confirm != 'y':
+        print("Order cancelled.")
+        return
+
+    # Persist order
+    order = Order(
+        id=str(uuid4()),
+        restaurant_id=r.id,
+        restaurant_name=r.name,
+        timestamp=datetime.now().isoformat(timespec='seconds'),
+        lines=cart,
+        subtotal=subtotal,
+        discount=discount,
+        tax=tax,
+        total=total,
+    )
+    orders = get_orders()
+    orders.append(order)
+    save_orders(orders)
+    print(f"Order saved with ID: {order.id}")
+
+# ---------------------------- HISTORY ---------------------------------
+
+def view_order_history() -> None:
+    orders = get_orders()
+    if not orders:
+        print("No orders have been placed yet.")
+        return
+    print("\nPrevious Orders:")
+    for idx, o in enumerate(orders, start=1):
+        print(f"{idx}. {o.timestamp} — {o.restaurant_name} — {money(o.total)} (ID: {o.id[:8]}…)")
+    detail = input_int("View details for which order? (0 to exit): ", 0, len(orders))
+    if detail == 0:
+        return
+    o = orders[detail-1]
+    print("\n----- Order Details -----")
+    print(f"Date: {o.timestamp}")
+    print(f"Restaurant: {o.restaurant_name}")
+    for l in o.lines:
+        print(f" {l.quantity} × {l.name:20} @ {money(l.unit_price)} = {money(l.line_total)}")
+    print(f"Subtotal: {money(o.subtotal)}")
+    if o.discount > 0:
+        print(f"Discount: -{money(o.discount)}")
+    print(f"Tax: {money(o.tax)}")
+    print(f"TOTAL: {money(o.total)}")
+
+# ---------------------------- MENUS -----------------------------------
+
+def restaurant_management_menu() -> None:
+    while True:
+        print("\n=== Restaurant Management ===")
+        print("1. Add restaurant")
+        print("2. Add menu item")
+        print("3. List restaurants")
+        print("4. Search restaurants")
+        print("5. Search menu items")
+        print("0. Back")
+        choice = input_int("Choose: ", 0, 5)
+        if choice == 1:
+            add_restaurant()
+            pause()
+        elif choice == 2:
+            add_menu_item()
+            pause()
+        elif choice == 3:
+            list_restaurants()
+            pause()
+        elif choice == 4:
+            search_restaurants()
+            pause()
+        elif choice == 5:
+            search_menu_items()
+            pause()
+        else:
+            break
+
+
+def main_menu() -> None:
+    while True:
+        print("\n=============================")
+        print(" Student Project: Food Delivery Ordering System")
+        print("=============================")
+        print("1. Restaurant Management")
+        print("2. Place an Order")
+        print("3. View Order History")
+        print("0. Exit")
+        choice = input_int("Choose: ", 0, 3)
+        if choice == 1:
+            restaurant_management_menu()
+        elif choice == 2:
+            place_order()
+            pause()
+        elif choice == 3:
+            view_order_history()
+            pause()
+        else:
+            print("Goodbye!")
+            break
+
+# ---------------------------- ENTRY POINT -----------------------------
+if __name__ == '__main__':
+    ensure_data_files()
+    try:
+        main_menu()
+    except KeyboardInterrupt:
+        print("\nExiting…")
+        sys.exit(0)
