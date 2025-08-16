@@ -18,8 +18,8 @@
                 </a>
             </div>
             <div class="col-lg-6">
-                <img src="https://pixabay.com/get/g6a6269e54363d6ada5f6c6a9357dd4d89fbc1a297c97087d9cd0161f8f08bd7b9fa1dbdbe45679021da49f6f9a86b041a1d43120ce6bb77f1c335aae00de744e_1280.jpg" 
-                     alt="Food Delivery" class="img-fluid rounded-3 shadow">
+                <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                     alt="Delicious South Indian Food" class="img-fluid rounded-3 shadow">
             </div>
         </div>
     </div>
@@ -41,7 +41,7 @@
                     <div class="col-lg-4 col-md-6 mb-4">
                         <div class="card restaurant-card h-100 shadow-sm">
                             <div class="card-img-top restaurant-image" 
-                                 style="background-image: url('https://pixabay.com/get/g7830bacac25352a3713c0098fcdacf7f6d5b64f831bb6e26dc86698533a933fd98bdaf7042ecb1fe0099989aaa746cdd5cc250b8bd558cabb269cb793065efd4_1280.jpg');">
+                                 style="background-image: url('{% if restaurant.name == "Pizza Palace" %}https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80{% elif restaurant.name == "Burger Junction" %}https://images.unsplash.com/photo-1571091718767-18b5b1457add?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80{% elif restaurant.name == "Spice Kitchen" %}https://images.unsplash.com/photo-1596040033229-a9821ebd058d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80{% elif restaurant.name == "Sweet Treats" %}https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80{% else %}https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80{% endif %}');"> 
                                 <div class="restaurant-overlay">
                                     <span class="badge bg-success">
                                         <i class="fas fa-star me-1"></i>4.5

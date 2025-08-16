@@ -24,7 +24,7 @@
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card restaurant-card h-100 shadow-sm">
                         <div class="card-img-top restaurant-image" 
-                             style="background-image: url('https://pixabay.com/get/g7830bacac25352a3713c0098fcdacf7f6d5b64f831bb6e26dc86698533a933fd98bdaf7042ecb1fe0099989aaa746cdd5cc250b8bd558cabb269cb793065efd4_1280.jpg');">
+                             style="background-image: url('{% if restaurant.name == "Pizza Palace" %}https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80{% elif restaurant.name == "Burger Junction" %}https://images.unsplash.com/photo-1571091718767-18b5b1457add?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80{% elif restaurant.name == "Spice Kitchen" %}https://images.unsplash.com/photo-1596040033229-a9821ebd058d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80{% elif restaurant.name == "Sweet Treats" %}https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80{% else %}https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80{% endif %}');"> 
                             <div class="restaurant-overlay">
                                 <span class="badge bg-success">
                                     <i class="fas fa-star me-1"></i>4.5
@@ -62,7 +62,7 @@
                         <div class="card-body">
                             <div class="row align-items-center">
                                 <div class="col-md-3">
-                                    <img src="https://pixabay.com/get/g39a39856bce906267229dde81bbb33b8598db6e2d692c58b98c3cd8149ab89acb9d2398032383d992c1197f7ebac3f3f9bce3cb70550729858e224ae64d15fd2_1280.jpg" 
+                                    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" 
                                          alt="{{ match.item.name }}" class="img-fluid rounded">
                                 </div>
                                 <div class="col-md-6">
